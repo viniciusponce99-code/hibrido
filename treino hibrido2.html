@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Treino Híbrido</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0c0c0f;
+    --border: #222230;
+    --accent: #e8ff47;
+    --blue: #47b8ff;
+    --orange: #ff6b47;
+    --text: #e8e8f0;
+    --muted: #55556a;
+    --muted2: #888899;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    padding: 32px 20px 80px;
+    max-width: 680px;
+    margin: 0 auto;
+  }
+
+  /* HEADER */
+  header { margin-bottom: 28px; padding-bottom: 20px; border-bottom: 1px solid var(--border); }
+  .eyebrow { font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 3px; color: var(--accent); text-transform: uppercase; margin-bottom: 6px; }
+  header h1 { font-family: 'Bebas Neue', sans-serif; font-size: 38px; letter-spacing: 2px; color: var(--text); line-height: 1; }
+  .save-status { display: flex; align-items: center; gap: 6px; margin-top: 10px; font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 1px; color: var(--muted); transition: color 0.3s; }
+  .save-status.flash { color: var(--accent); }
+  .save-dot { width: 5px; height: 5px; border-radius: 50%; background: currentColor; flex-shrink: 0; }
+
+  /* TABS */
+  .tabs { display: flex; gap: 4px; margin-bottom: 20px; background: #0f0f16; padding: 4px; border-radius: 8px; border: 1px solid var(--border); }
+  .tab { flex: 1; padding: 8px 10px; border-radius: 5px; font-family: 'DM Mono', monospace; font-size: 11px; letter-spacing: 1px; text-transform: uppercase; text-align: center; cursor: pointer; color: var(--muted2); transition: all 0.15s; user-select: none; -webkit-tap-highlight-color: transparent; }
+  .tab.active { background: var(--accent); color: #0c0c0f; font-weight: 600; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* DAY CARDS */
+  .day { margin-bottom: 8px; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+  .day-header { display: flex; align-items: center; gap: 12px; padding: 13px 15px; cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent; }
+  .day-label { font-family: 'Bebas Neue', sans-serif; font-size: 19px; letter-spacing: 1px; min-width: 36px; flex-shrink: 0; }
+  .day-info { flex: 1; min-width: 0; }
+  .day-name { font-size: 13.5px; font-weight: 600; color: var(--text); line-height: 1.2; }
+  .day-sub { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--muted2); letter-spacing: 0.3px; margin-top: 2px; }
+  .badges { display: flex; gap: 4px; flex-shrink: 0; }
+  .badge { font-family: 'DM Mono', monospace; font-size: 9px; letter-spacing: 0.8px; padding: 3px 7px; border-radius: 4px; text-transform: uppercase; white-space: nowrap; }
+  .b-lift { background: rgba(232,255,71,0.09); color: var(--accent); border: 1px solid rgba(232,255,71,0.2); }
+  .b-run  { background: rgba(71,184,255,0.09); color: var(--blue);   border: 1px solid rgba(71,184,255,0.2); }
+  .b-rest { background: rgba(255,255,255,0.03); color: var(--muted2); border: 1px solid var(--border); }
+  .chevron { color: var(--muted); font-size: 13px; transition: transform 0.18s; flex-shrink: 0; }
+  .day.open .chevron { transform: rotate(180deg); }
+  .day-body { display: none; border-top: 1px solid var(--border); }
+  .day.open .day-body { display: block; }
+
+  /* RUN PILL */
+  .run-pill { margin: 10px 15px 6px; background: rgba(71,184,255,0.05); border: 1px solid rgba(71,184,255,0.14); border-radius: 6px; padding: 9px 12px; font-family: 'DM Mono', monospace; font-size: 11px; color: #7eccf0; line-height: 1.5; }
+
+  /* EXERCISES */
+  .ex-list { padding: 2px 15px 10px; }
+  .ex-row { display: grid; grid-template-columns: 18px 1fr 52px 84px; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid rgba(255,255,255,0.04); }
+  .ex-row:last-child { border-bottom: none; }
+  .ex-num { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--muted); text-align: right; }
+  .ex-name { font-size: 13px; font-weight: 500; color: var(--text); line-height: 1.3; }
+  .ex-note { font-size: 10px; color: var(--muted2); margin-top: 2px; line-height: 1.3; }
+  .ex-sets { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--muted2); text-align: right; white-space: nowrap; }
+  .ex-load { font-family: 'DM Mono', monospace; font-size: 12px; font-weight: 500; color: var(--accent); background: rgba(232,255,71,0.07); border: 1px solid rgba(232,255,71,0.2); border-radius: 5px; padding: 5px 8px; width: 100%; text-align: center; outline: none; transition: border-color 0.15s, background 0.15s; }
+  .ex-load:focus { border-color: rgba(232,255,71,0.55); background: rgba(232,255,71,0.11); }
+  .day-msg { padding: 12px 15px; font-family: 'DM Mono', monospace; font-size: 11px; color: var(--muted2); line-height: 1.6; }
+
+  /* LEGEND */
+  .legend { display: flex; gap: 18px; flex-wrap: wrap; margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--border); }
+  .legend-item { display: flex; align-items: center; gap: 6px; font-family: 'DM Mono', monospace; font-size: 10px; color: var(--muted2); letter-spacing: 0.5px; }
+  .ldot { width: 7px; height: 7px; border-radius: 50%; }
+
+  /* RUNNING PLAN */
+  .section-title { font-family: 'Bebas Neue', sans-serif; font-size: 28px; letter-spacing: 2px; color: var(--text); margin-bottom: 4px; }
+  .section-sub { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--muted2); letter-spacing: 1px; margin-bottom: 20px; }
+
+  .week-block { margin-bottom: 8px; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+  .week-block.deload  { border-color: rgba(255,107,71,0.3); }
+  .week-block.taper   { border-color: rgba(71,184,255,0.35); }
+  .week-block.peak    { border-color: rgba(232,255,71,0.35); }
+  .week-block.race    { border-color: rgba(232,255,71,0.6); background: rgba(232,255,71,0.02); }
+  .week-block.past    { opacity: 0.4; }
+  .week-block.current { border-color: rgba(232,255,71,0.5); box-shadow: 0 0 0 1px rgba(232,255,71,0.12); }
+
+  .week-header { display: flex; align-items: center; gap: 10px; padding: 11px 14px; cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent; }
+  .week-num { font-family: 'Bebas Neue', sans-serif; font-size: 16px; letter-spacing: 1px; color: var(--muted2); min-width: 30px; }
+  .week-block.current .week-num { color: var(--accent); }
+  .week-info { flex: 1; }
+  .week-dates { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--text); font-weight: 500; }
+  .week-total { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--muted2); margin-top: 2px; }
+  .week-tag { font-family: 'DM Mono', monospace; font-size: 9px; letter-spacing: 1px; padding: 2px 7px; border-radius: 4px; text-transform: uppercase; white-space: nowrap; }
+  .tag-normal  { background: rgba(71,184,255,0.08);  color: var(--blue);   border: 1px solid rgba(71,184,255,0.2); }
+  .tag-deload  { background: rgba(255,107,71,0.08);  color: var(--orange); border: 1px solid rgba(255,107,71,0.2); }
+  .tag-peak    { background: rgba(232,255,71,0.1);   color: var(--accent); border: 1px solid rgba(232,255,71,0.25); }
+  .tag-taper   { background: rgba(71,184,255,0.12);  color: var(--blue);   border: 1px solid rgba(71,184,255,0.3); }
+  .tag-race    { background: rgba(232,255,71,0.15);  color: var(--accent); border: 1px solid rgba(232,255,71,0.4); }
+  .tag-current { background: rgba(232,255,71,0.12);  color: var(--accent); border: 1px solid rgba(232,255,71,0.3); }
+  .week-chevron { color: var(--muted); font-size: 12px; transition: transform 0.18s; flex-shrink: 0; }
+  .week-block.open .week-chevron { transform: rotate(180deg); }
+  .week-body { display: none; border-top: 1px solid var(--border); padding: 4px 0 8px; }
+  .week-block.open .week-body { display: block; }
+
+  .run-row { display: flex; align-items: center; gap: 10px; padding: 7px 14px; border-bottom: 1px solid rgba(255,255,255,0.04); }
+  .run-row:last-child { border-bottom: none; }
+  .run-date { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--muted2); min-width: 56px; }
+  .run-dayname { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--muted); min-width: 28px; text-transform: uppercase; }
+  .run-bar-wrap { flex: 1; height: 4px; background: rgba(255,255,255,0.06); border-radius: 2px; overflow: hidden; }
+  .run-bar { height: 100%; border-radius: 2px; }
+  .bar-run   { background: var(--blue); }
+  .bar-race  { background: var(--accent); }
+  .bar-rest  { background: var(--muted); opacity: 0.25; width: 8px !important; }
+  .run-km { font-family: 'Bebas Neue', sans-serif; font-size: 16px; letter-spacing: 1px; color: var(--blue); min-width: 50px; text-align: right; }
+  .run-row.is-race .run-km { color: var(--accent); font-size: 20px; }
+  .run-row.is-rest .run-km { color: var(--muted); font-size: 12px; font-family: 'DM Mono', monospace; }
+
+  .marathon-banner { margin: 8px 14px 4px; background: linear-gradient(135deg, rgba(232,255,71,0.07), rgba(232,255,71,0.02)); border: 1px solid rgba(232,255,71,0.3); border-radius: 7px; padding: 10px 14px; font-family: 'DM Mono', monospace; font-size: 11px; color: var(--accent); letter-spacing: 1px; text-align: center; line-height: 1.6; }
+
+  .progress-bar-outer { margin: 0 0 20px; }
+  .progress-label { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--muted2); letter-spacing: 1px; margin-bottom: 6px; display: flex; justify-content: space-between; }
+  .progress-track { height: 4px; background: rgba(255,255,255,0.07); border-radius: 2px; overflow: hidden; }
+  .progress-fill { height: 100%; background: var(--accent); border-radius: 2px; transition: width 0.6s ease; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="eyebrow">// Plano Híbrido 2026</div>
+  <h1>TREINOS DA SEMANA</h1>
+  <div class="save-status" id="ss">
+    <div class="save-dot"></div>
+    <span id="ss-text">toque na carga para editar · salvo automaticamente</span>
+  </div>
+</header>
+
+<div class="tabs">
+  <div class="tab active" onclick="switchTab('musculacao')">💪 Musculação</div>
+  <div class="tab" onclick="switchTab('corrida')">🏃 Plano de Corrida</div>
+</div>
+
+<!-- TAB: MUSCULAÇÃO -->
+<div class="tab-panel active" id="panel-musculacao">
+  <div id="days"></div>
+  <div class="legend">
+    <div class="legend-item"><div class="ldot" style="background:var(--accent)"></div>musculação</div>
+    <div class="legend-item"><div class="ldot" style="background:var(--blue)"></div>corrida</div>
+    <div class="legend-item"><div class="ldot" style="background:var(--muted)"></div>descanso</div>
+  </div>
+</div>
+
+<!-- TAB: CORRIDA -->
+<div class="tab-panel" id="panel-corrida">
+  <div class="section-title">PLANO DE CORRIDA</div>
+  <div class="section-sub">04/05/2026 → 25/10/2026 · maratona · 24 semanas</div>
+  <div class="progress-bar-outer">
+    <div class="progress-label">
+      <span id="prog-label">calculando...</span>
+      <span id="prog-pct"></span>
+    </div>
+    <div class="progress-track"><div class="progress-fill" id="prog-fill" style="width:0%"></div></div>
+  </div>
+  <div id="run-weeks"></div>
+</div>
+
+<script>
+/* ========== MUSCULAÇÃO ========== */
+const DAYS = [
+  {
+    id:'seg', label:'SEG', color:'#e8ff47',
+    name:'PUSH — Peito Prioridade', sub:'corrida Z2 manhã · musculação tarde',
+    badges:['lift','run'],
+    run:'🏃 3–5km Z2 pela manhã · mínimo 4h antes da musculação',
+    exercises:[
+      {name:'Supino reto barra',       note:'tensão mecânica · 2 reps da falha', sets:'4×8',  load:'20kg'},
+      {name:'Supino inclinado halter', note:'',                                   sets:'3×10', load:'20kg'},
+      {name:'Crucifixo máquina',       note:'+ parciais pós-falha',               sets:'3×8',  load:'70kg'},
+      {name:'Desenvolvimento halter',  note:'',                                   sets:'3×10', load:'16kg'},
+      {name:'Elevação lateral',        note:'⚠ ombro · amplitude completa',       sets:'3×10', load:'G10/P20'},
+      {name:'Tríceps testa',           note:'',                                   sets:'3×8',  load:'G40kg'},
+      {name:'Tríceps corda',           note:'',                                   sets:'3×12', load:'35kg'},
+      {name:'Panturrilha sentado',     note:'+ parciais pós-falha',               sets:'3×10', load:'35kg'},
+    ]
+  },
+  {
+    id:'ter', label:'TER', color:'#e8ff47',
+    name:'PULL — Costas', sub:'só musculação · sem corrida',
+    badges:['lift'], run:null,
+    exercises:[
+      {name:'Puxada frontal',       note:'',                             sets:'4×10', load:'60kg'},
+      {name:'Remada cavalinho',     note:'iniciar 40–50kg · progredir', sets:'3×8',  load:'40kg'},
+      {name:'Remada unilateral',    note:'',                             sets:'3×8',  load:'70kg'},
+      {name:'Face pull',            note:'🛡 saúde do ombro',            sets:'3×12', load:'50kg'},
+      {name:'Rosca direta máquina', note:'',                             sets:'3×10', load:'G40kg'},
+      {name:'Rosca alternada',      note:'',                             sets:'3×8',  load:'16kg'},
+    ]
+  },
+  {
+    id:'qua', label:'QUA', color:'#47b8ff',
+    name:'LEGS — Foco Total', sub:'legs primeiro · corrida Z2 depois (2–3h de intervalo)',
+    badges:['lift','run'],
+    run:'🏃 4–7km Z2 após o Legs · vem da quinta · ritmo leve',
+    exercises:[
+      {name:'Agachamento livre',  note:'principal · técnica acima de tudo',    sets:'4×10', load:'62,5kg'},
+      {name:'Leg press',          note:'',                                      sets:'4×10', load:'140kg'},
+      {name:'Cadeira flexora',    note:'',                                      sets:'3×10', load:'70kg'},
+      {name:'Cadeira extensora',  note:'',                                      sets:'3×10', load:'70kg'},
+      {name:'Adutora',            note:'',                                      sets:'3×10', load:'80kg'},
+      {name:'Panturrilha em pé',  note:'+ parciais pós-falha · crucial p/ run',sets:'4×10', load:'80kg'},
+    ]
+  },
+  {
+    id:'qui', label:'QUI', color:'#47b8ff',
+    name:'UPPER — Reforço Geral', sub:'escritório · só musculação · sem corrida',
+    badges:['lift'], run:null,
+    exercises:[
+      {name:'Supino halter',           note:'', sets:'3×10', load:'24kg'},
+      {name:'Puxada neutra',           note:'', sets:'3×10', load:'70kg'},
+      {name:'Desenvolvimento máquina', note:'', sets:'3×10', load:'40kg'},
+      {name:'Elevação lateral',        note:'', sets:'3×12', load:'P20/G10'},
+      {name:'Rosca inclinada',         note:'', sets:'3×10', load:'12kg'},
+      {name:'Tríceps francês',         note:'', sets:'3×10', load:'P70/G40'},
+    ]
+  },
+  {
+    id:'sex', label:'SEX', color:'#e8ff47',
+    name:'LOWER — Volume + Técnica', sub:'véspera do longão · sem corrida',
+    badges:['lift'], run:null,
+    exercises:[
+      {name:'Leg press',          note:'',                           sets:'4×10', load:'140kg'},
+      {name:'Mesa flexora',       note:'',                           sets:'3×6',  load:'40kg'},
+      {name:'Afundo',             note:'⚠ retire nas semanas 20–24', sets:'3×10', load:'22,5kg'},
+      {name:'Cadeira extensora',  note:'',                           sets:'3×10', load:'70kg'},
+      {name:'Panturrilha sentado',note:'+ parciais pós-falha',       sets:'3×10', load:'40kg'},
+      {name:'Antebraço',          note:'',                           sets:'3×10', load:'P40/G20'},
+    ]
+  },
+  {
+    id:'sab', label:'SÁB', color:'#47b8ff',
+    name:'LONGÃO', sub:'só corrida · sem musculação',
+    badges:['run'], run:null,
+    msg:'Sem 1–4: 5–8km · Sem 5–8: 9–12km · Sem 9–16: 14–24km · Sem 17–21: 26–32km · Sem 22–23: taper\n100% Zona 2 — não transforme em treino de velocidade.',
+    exercises:[]
+  },
+  {
+    id:'dom', label:'DOM', color:'#55556a',
+    name:'DESCANSO', sub:'recovery completo · caminhada leve ok',
+    badges:['rest'], run:null,
+    msg:'Sem treino hoje.',
+    exercises:[]
+  },
+];
+
+/* ========== PLANO DE CORRIDA ========== */
+// type: 'run' | 'rest' | 'race'
+const WEEKS = [
+  {num:1,  dates:'04/05–10/05', type:'normal', runs:[
+    {date:'04/05',day:'Seg',km:3},{date:'06/05',day:'Qua',km:3},{date:'07/05',day:'Qui',km:4},{date:'09/05',day:'Sáb',km:5}]},
+  {num:2,  dates:'11/05–17/05', type:'normal', runs:[
+    {date:'11/05',day:'Seg',km:4},{date:'13/05',day:'Qua',km:4},{date:'14/05',day:'Qui',km:5},{date:'16/05',day:'Sáb',km:6}]},
+  {num:3,  dates:'18/05–24/05', type:'normal', runs:[
+    {date:'18/05',day:'Seg',km:4},{date:'20/05',day:'Qua',km:5},{date:'21/05',day:'Qui',km:5},{date:'23/05',day:'Sáb',km:7}]},
+  {num:4,  dates:'25/05–31/05', type:'normal', runs:[
+    {date:'25/05',day:'Seg',km:5},{date:'27/05',day:'Qua',km:5},{date:'28/05',day:'Qui',km:6},{date:'30/05',day:'Sáb',km:8}]},
+  {num:5,  dates:'01/06–07/06', type:'deload', runs:[
+    {date:'01/06',day:'Seg',km:4},{date:'03/06',day:'Qua',km:4},{date:'04/06',day:'Qui',km:5},{date:'06/06',day:'Sáb',km:6}]},
+  {num:6,  dates:'08/06–14/06', type:'normal', runs:[
+    {date:'08/06',day:'Seg',km:5},{date:'10/06',day:'Qua',km:5},{date:'11/06',day:'Qui',km:6},{date:'13/06',day:'Sáb',km:9}]},
+  {num:7,  dates:'15/06–21/06', type:'normal', runs:[
+    {date:'15/06',day:'Seg',km:5},{date:'17/06',day:'Qua',km:6},{date:'18/06',day:'Qui',km:6},{date:'20/06',day:'Sáb',km:10}]},
+  {num:8,  dates:'22/06–28/06', type:'normal', runs:[
+    {date:'22/06',day:'Seg',km:6},{date:'24/06',day:'Qua',km:6},{date:'25/06',day:'Qui',km:7},{date:'27/06',day:'Sáb',km:12}]},
+  {num:9,  dates:'29/06–05/07', type:'normal', runs:[
+    {date:'29/06',day:'Seg',km:6},{date:'01/07',day:'Qua',km:6},{date:'02/07',day:'Qui',km:7},{date:'04/07',day:'Sáb',km:14}]},
+  {num:10, dates:'06/07–12/07', type:'normal', runs:[
+    {date:'06/07',day:'Seg',km:6},{date:'08/07',day:'Qua',km:7},{date:'09/07',day:'Qui',km:8},{date:'11/07',day:'Sáb',km:16}]},
+  {num:11, dates:'13/07–19/07', type:'deload', runs:[
+    {date:'13/07',day:'Seg',km:5},{date:'15/07',day:'Qua',km:6},{date:'16/07',day:'Qui',km:6},{date:'18/07',day:'Sáb',km:12}]},
+  {num:12, dates:'20/07–26/07', type:'normal', runs:[
+    {date:'20/07',day:'Seg',km:6},{date:'22/07',day:'Qua',km:7},{date:'23/07',day:'Qui',km:8},{date:'25/07',day:'Sáb',km:18}]},
+  {num:13, dates:'27/07–02/08', type:'normal', runs:[
+    {date:'27/07',day:'Seg',km:7},{date:'29/07',day:'Qua',km:7},{date:'30/07',day:'Qui',km:8},{date:'01/08',day:'Sáb',km:20}]},
+  {num:14, dates:'03/08–09/08', type:'deload', runs:[
+    {date:'03/08',day:'Seg',km:6},{date:'05/08',day:'Qua',km:6},{date:'06/08',day:'Qui',km:7},{date:'08/08',day:'Sáb',km:14}]},
+  {num:15, dates:'10/08–16/08', type:'normal', runs:[
+    {date:'10/08',day:'Seg',km:7},{date:'12/08',day:'Qua',km:8},{date:'13/08',day:'Qui',km:9},{date:'15/08',day:'Sáb',km:22}]},
+  {num:16, dates:'17/08–23/08', type:'normal', runs:[
+    {date:'17/08',day:'Seg',km:8},{date:'19/08',day:'Qua',km:8},{date:'20/08',day:'Qui',km:9},{date:'22/08',day:'Sáb',km:24}]},
+  {num:17, dates:'24/08–30/08', type:'normal', runs:[
+    {date:'24/08',day:'Seg',km:8},{date:'26/08',day:'Qua',km:8},{date:'27/08',day:'Qui',km:10},{date:'29/08',day:'Sáb',km:26}]},
+  {num:18, dates:'31/08–06/09', type:'normal', runs:[
+    {date:'31/08',day:'Seg',km:8},{date:'02/09',day:'Qua',km:9},{date:'03/09',day:'Qui',km:10},{date:'05/09',day:'Sáb',km:28}]},
+  {num:19, dates:'07/09–13/09', type:'deload', runs:[
+    {date:'07/09',day:'Seg',km:6},{date:'09/09',day:'Qua',km:7},{date:'10/09',day:'Qui',km:8},{date:'12/09',day:'Sáb',km:20}]},
+  {num:20, dates:'14/09–20/09', type:'normal', runs:[
+    {date:'14/09',day:'Seg',km:8},{date:'16/09',day:'Qua',km:9},{date:'17/09',day:'Qui',km:10},{date:'19/09',day:'Sáb',km:30}]},
+  {num:21, dates:'21/09–27/09', type:'peak', runs:[
+    {date:'21/09',day:'Seg',km:8},{date:'23/09',day:'Qua',km:10},{date:'24/09',day:'Qui',km:10},{date:'26/09',day:'Sáb',km:32}]},
+  {num:22, dates:'28/09–04/10', type:'normal', runs:[
+    {date:'28/09',day:'Seg',km:6},{date:'30/09',day:'Qua',km:8},{date:'01/10',day:'Qui',km:8},{date:'03/10',day:'Sáb',km:24}]},
+  {num:23, dates:'05/10–11/10', type:'taper', runs:[
+    {date:'05/10',day:'Seg',km:6},{date:'07/10',day:'Qua',km:6},{date:'08/10',day:'Qui',km:6},{date:'10/10',day:'Sáb',km:12}]},
+  {num:24, dates:'19/10–25/10', type:'race', runs:[
+    {date:'19/10',day:'Seg',km:5,note:'leve'},{date:'21/10',day:'Qua',km:4,note:'leve'},{date:'22/10',day:'Qui',km:3,note:'leve'},
+    {date:'24/10',day:'Sex',km:0,note:'descanso'},{date:'25/10',day:'Dom',km:42,note:'MARATONA',race:true}
+  ]},
+];
+
+/* ========== HELPERS ========== */
+function getSaved() { try { return JSON.parse(localStorage.getItem('treino_v2')||'{}'); } catch { return {}; } }
+function saveLoad(dayId, idx, value) {
+  const d = getSaved(); if(!d[dayId]) d[dayId]={}; d[dayId][idx]=value;
+  localStorage.setItem('treino_v2', JSON.stringify(d)); flashSave();
+}
+function flashSave() {
+  const el=document.getElementById('ss'), txt=document.getElementById('ss-text');
+  el.classList.add('flash'); txt.textContent='salvo ✓';
+  clearTimeout(window._ft);
+  window._ft=setTimeout(()=>{ el.classList.remove('flash'); txt.textContent='toque na carga para editar · salvo automaticamente'; },1600);
+}
+function badgeHTML(b) {
+  const map={lift:['b-lift','💪 musculação'],run:['b-run','🏃 corrida'],rest:['b-rest','— descanso']};
+  const [cls,lbl]=map[b]; return `<span class="badge ${cls}">${lbl}</span>`;
+}
+function switchTab(id) {
+  document.querySelectorAll('.tab').forEach((t,i)=>t.classList.toggle('active',['musculacao','corrida'][i]===id));
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.toggle('active',p.id==='panel-'+id));
+}
+
+/* ========== RENDER MUSCULAÇÃO ========== */
+function renderMusc() {
+  const saved=getSaved(), wrap=document.getElementById('days');
+  DAYS.forEach(day=>{
+    const el=document.createElement('div'); el.className='day';
+    const badges=day.badges.map(badgeHTML).join('');
+    el.innerHTML=`
+      <div class="day-header" onclick="this.closest('.day').classList.toggle('open')">
+        <div class="day-label" style="color:${day.color}">${day.label}</div>
+        <div class="day-info">
+          <div class="day-name">${day.name}</div>
+          <div class="day-sub">${day.sub}</div>
+        </div>
+        <div class="badges">${badges}</div>
+        <div class="chevron">▾</div>
+      </div>
+      <div class="day-body" id="body-${day.id}"></div>`;
+    wrap.appendChild(el);
+    const body=el.querySelector(`#body-${day.id}`);
+    if(day.run){ const p=document.createElement('div'); p.className='run-pill'; p.textContent=day.run; body.appendChild(p); }
+    if(day.msg){ const m=document.createElement('div'); m.className='day-msg'; m.textContent=day.msg; body.appendChild(m); }
+    if(day.exercises.length>0){
+      const list=document.createElement('div'); list.className='ex-list';
+      day.exercises.forEach((ex,i)=>{
+        const load=saved[day.id]?.[i]??ex.load;
+        const row=document.createElement('div'); row.className='ex-row';
+        row.innerHTML=`
+          <div class="ex-num">${i+1}</div>
+          <div><div class="ex-name">${ex.name}</div>${ex.note?`<div class="ex-note">${ex.note}</div>`:''}</div>
+          <div class="ex-sets">${ex.sets}</div>
+          <input class="ex-load" type="text" value="${load}" inputmode="text" autocomplete="off" data-day="${day.id}" data-idx="${i}">`;
+        list.appendChild(row);
+      });
+      body.appendChild(list);
+    }
+  });
+  document.querySelectorAll('.ex-load').forEach(inp=>{
+    inp.addEventListener('click',e=>e.stopPropagation());
+    inp.addEventListener('change',e=>saveLoad(e.target.dataset.day, parseInt(e.target.dataset.idx), e.target.value));
+  });
+}
+
+/* ========== RENDER CORRIDA ========== */
+function parseDate(str) {
+  const [d,m]=str.split('/').map(Number);
+  return new Date(2026, m-1, d);
+}
+
+function getCurrentWeek() {
+  const today=new Date('2026-05-20');
+  for(let i=0;i<WEEKS.length;i++){
+    const [startStr]=WEEKS[i].dates.split('–');
+    const endStr=WEEKS[i].dates.split('–')[1]||startStr;
+    const start=parseDate(startStr);
+    const end=parseDate(endStr);
+    end.setHours(23,59,59);
+    if(today>=start && today<=end) return WEEKS[i].num;
+  }
+  return -1;
+}
+
+function renderRun() {
+  const wrap=document.getElementById('run-weeks');
+  const maxKm=32;
+  const currentWeek=getCurrentWeek();
+  const totalWeeks=WEEKS.length;
+
+  // Progress bar
+  const prog=Math.round(((currentWeek-1)/totalWeeks)*100);
+  document.getElementById('prog-fill').style.width=prog+'%';
+  document.getElementById('prog-label').textContent=`semana ${currentWeek} de ${totalWeeks}`;
+  document.getElementById('prog-pct').textContent=prog+'% concluído';
+
+  WEEKS.forEach(week=>{
+    const isCurrent=week.num===currentWeek;
+    const isPast=week.num<currentWeek;
+    const typeClass=week.type==='deload'?'deload':week.type==='peak'?'peak':week.type==='taper'?'taper':week.type==='race'?'race':'';
+    const tagMap={normal:'tag-normal',deload:'tag-deload',peak:'tag-peak',taper:'tag-taper',race:'tag-race'};
+    const tagLbl={normal:'Z2',deload:'deload',peak:'pico',taper:'taper',race:'🏁 corrida'};
+    const total=week.runs.reduce((s,r)=>s+r.km,0);
+
+    const el=document.createElement('div');
+    el.className=`week-block ${typeClass} ${isCurrent?'current':''} ${isPast?'past':''}`;
+
+    el.innerHTML=`
+      <div class="week-header" onclick="this.closest('.week-block').classList.toggle('open')">
+        <div class="week-num">S${week.num}</div>
+        <div class="week-info">
+          <div class="week-dates">${week.dates}${isCurrent?' <span style="color:var(--accent);font-size:9px">◀ AGORA</span>':''}</div>
+          <div class="week-total">${total}km no total</div>
+        </div>
+        <span class="week-tag ${isCurrent?'tag-current':tagMap[week.type]}">${isCurrent?'atual':tagLbl[week.type]}</span>
+        <div class="week-chevron">▾</div>
+      </div>
+      <div class="week-body" id="wbody-${week.num}"></div>`;
+
+    if(isCurrent) el.classList.add('open');
+    wrap.appendChild(el);
+
+    const body=el.querySelector(`#wbody-${week.num}`);
+
+    if(week.type==='race') {
+      const banner=document.createElement('div');
+      banner.className='marathon-banner';
+      banner.innerHTML='🏆 SEMANA DA MARATONA · 25/10/2026<br>reduza o volume · descanse · confie no treino';
+      body.appendChild(banner);
+    }
+
+    week.runs.forEach(r=>{
+      const isRace=r.race;
+      const isRest=r.km===0;
+      const barPct=isRest?2:Math.round((r.km/maxKm)*100);
+      const barClass=isRace?'bar-race':isRest?'bar-rest':'bar-run';
+      const rowClass=isRace?'is-race':isRest?'is-rest':'';
+      const kmLabel=isRest?'descanso':isRace?`${r.km}km 🏆`:`${r.km}km`;
+
+      const row=document.createElement('div');
+      row.className=`run-row ${rowClass}`;
+      row.innerHTML=`
+        <div class="run-date">${r.date}</div>
+        <div class="run-dayname">${r.day}</div>
+        <div class="run-bar-wrap"><div class="run-bar ${barClass}" style="width:${barPct}%"></div></div>
+        <div class="run-km">${kmLabel}</div>`;
+      body.appendChild(row);
+    });
+  });
+}
+
+renderMusc();
+renderRun();
+</script>
+</body>
+</html>
